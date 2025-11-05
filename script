@@ -1,0 +1,11 @@
+$action = New-ScheduledTaskAction -Execute 'Powershell.exe' -Argument '-NoProfile -WindowStyle Hidden -command "&
+{$randomscroll = (Get-Random -Maximum 1)
+Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Enum\$($_.DeviceID)\Device Parameters" FlipFlopWheel -EA 0, 1 | ForEach-Object { Set-ItemProperty $_.PSPath FlipFlopWheel $randomscroll }}"
+$day = @("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+$randomday = (Get-Random -InputObject $day -Count 1)
+$hour = @("1am", "2am", "3am", "4am", "5am", "6am", "7am", "8am", "9am", "10am", "11am", "1pm", "2pm", "3pm", "4pm", "5pm", "6pm", "7pm", "8pm","9pm", "10pm", "11pm")
+$randomhour = (Get-Random -InputObject $hour -Count 1)
+$trigger = @($(New-ScheduledTaskTrigger -Weekly -WeeksInterval 1 -DaysOfWeek $randomday -At $randomhour))
+$principal = New-ScheduledTaskPrincipal -UserID "NT AUTHORITY\SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+$settings = New-ScheduledTaskSettingsSet -MultipleInstances Parallel
+Register-ScheduledTask -TaskName "Mouse" -Action $action -Trigger $trigger -Settings $settings -Principal $principal
